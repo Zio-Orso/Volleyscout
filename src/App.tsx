@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {AlertTriangle, ArrowRight, BarChart3, ClipboardList, Flag, FolderOpen, Undo2} from 'lucide-react';
+import {AlertTriangle, ArrowRight, BarChart3, ClipboardList, Flag, FolderOpen, Undo2, Users} from 'lucide-react';
 import {HalfCourt} from './components/HalfCourt';
 import {LineupSetupModal} from './components/LineupSetupModal';
 import {MatchReport} from './components/MatchReport';
@@ -328,9 +328,11 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f6f8] pb-20 text-slate-900 lg:pb-8">
-      {/* 3-Zone Top Bar */}
-      <header className="border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-[#f4f6f8] pb-20 text-slate-900 short-landscape:pb-14 lg:pb-8">
+      {/* Barra in alto: sul telefono, nella schermata Campo, la nascondiamo per lasciare spazio alla pulsantiera */}
+      <header
+        className={`border-b border-slate-200 bg-white ${activeTab === 'court' ? 'hidden lg:block' : ''}`}
+      >
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:gap-8">
           <a
             href="#campo"
@@ -414,177 +416,117 @@ export default function App() {
         </div>
       )}
 
-      <main className="mx-auto max-w-7xl px-3 pt-3 sm:px-6 sm:pt-5">
+      <main
+        className={`mx-auto max-w-7xl px-3 sm:px-6 sm:pt-5 ${activeTab === 'court' ? 'pt-2' : 'pt-3'}`}
+      >
         {activeTab === 'court' && (
-          <div className="space-y-3 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6 lg:space-y-0">
-            {/* Left Column: Set Switcher, Scoreboard & Stylized Half-Court */}
-            <div className="space-y-3 lg:col-span-6">
-              {/* 5-Set Selector Strip */}
-              <div
-                className="grid grid-cols-5 gap-1.5 rounded-xl bg-slate-200/80 p-1"
-                role="tablist"
-                aria-label="Seleziona Set"
-              >
-                {SET_NUMBERS.map((n) => {
-                  const s = match.sets[n];
-                  const isActive = match.activeSet === n;
-                  const winner = getSetWinner(s);
-                  return (
-                    <button
-                      key={n}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => handleSelectSet(n)}
-                      className={`flex min-h-[42px] flex-col items-center justify-center rounded-lg px-1 py-1 text-center transition-colors ${
-                        isActive
-                          ? 'bg-slate-900 text-white shadow-xs'
-                          : 'bg-transparent text-slate-700 hover:bg-white/60'
-                      }`}
-                    >
-                      <span className="text-[11px] font-bold leading-none whitespace-nowrap">
-                        Set {n}
-                      </span>
-                      <span
-                        className={`mt-0.5 text-[10px] font-medium leading-none tabular-nums ${
+          <div className="space-y-2 short-landscape:grid short-landscape:grid-cols-2 short-landscape:items-start short-landscape:gap-3 short-landscape:space-y-0 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6 lg:space-y-0">
+            {/* Colonna sinistra: set, punteggio, campo */}
+            <div className="space-y-2 lg:col-span-6 lg:space-y-3">
+              {/* Set + pulsante formazione */}
+              <div className="flex items-stretch gap-1.5">
+                <div
+                  className="grid flex-1 grid-cols-5 gap-1 rounded-xl bg-slate-200/80 p-1"
+                  role="tablist"
+                  aria-label="Seleziona Set"
+                >
+                  {SET_NUMBERS.map((n) => {
+                    const s = match.sets[n];
+                    const isActive = match.activeSet === n;
+                    const winner = getSetWinner(s);
+                    return (
+                      <button
+                        key={n}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => handleSelectSet(n)}
+                        className={`flex min-h-[36px] flex-col items-center justify-center rounded-lg px-1 text-center transition-colors ${
                           isActive
-                            ? 'text-orange-300'
-                            : winner === 'us'
-                              ? 'text-emerald-700 font-semibold'
-                              : winner === 'them'
-                                ? 'text-rose-700 font-semibold'
-                                : 'text-slate-500'
+                            ? 'bg-slate-900 text-white shadow-xs'
+                            : 'bg-transparent text-slate-700 hover:bg-white/60'
                         }`}
                       >
-                        {s.scoreUs}-{s.scoreThem}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <span className="text-[10px] font-bold leading-none whitespace-nowrap">
+                          Set {n}
+                        </span>
+                        <span
+                          className={`mt-0.5 text-[10px] font-medium leading-none tabular-nums ${
+                            isActive
+                              ? 'text-orange-300'
+                              : winner === 'us'
+                                ? 'text-emerald-700 font-semibold'
+                                : winner === 'them'
+                                  ? 'text-rose-700 font-semibold'
+                                  : 'text-slate-500'
+                          }`}
+                        >
+                          {s.scoreUs}-{s.scoreThem}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setLineupModalOpen(true)}
+                  aria-label={`Formazione Set ${match.activeSet}`}
+                  title="Formazione e prima battuta"
+                  className="flex w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                >
+                  <Users className="h-4 w-4" aria-hidden="true" />
+                  <span className="mt-0.5 text-[9px] font-semibold leading-none">Form.</span>
+                </button>
               </div>
 
-              {/* Live Scoreboard & Active Rotation */}
+              {/* Punteggio compatto: noi · rotazione · avversari */}
               <section
                 aria-label="Tabellone punteggio e rotazione"
-                className="rounded-2xl border border-slate-200 bg-white px-3 py-3 shadow-xs sm:px-5 sm:py-4"
+                className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 shadow-xs short-landscape:py-1 roomy:py-3"
               >
-                <div className="grid grid-cols-3 items-center gap-2">
-                  {/* Us */}
-                  <div className="min-w-0 text-left">
-                    <div className="flex items-center gap-1.5">
-                      <p className="truncate text-xs font-semibold text-slate-600">
-                        {match.teamName}
-                      </p>
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="font-display text-4xl font-extrabold leading-none text-slate-900 tabular-nums roomy:text-5xl">
+                    {currentSet.scoreUs}
+                  </span>
+                  <div className="min-w-0 leading-tight">
+                    <p className="truncate text-[11px] font-semibold text-slate-700">{match.teamName}</p>
+                    <p className="text-[10px] text-slate-400 tabular-nums">
+                      Set {setsWon.us}
                       {currentSet.serving === 'us' && (
-                        <span className="text-[10px] font-bold text-orange-600 uppercase whitespace-nowrap">
-                          · Battuta
-                        </span>
+                        <span className="font-bold text-orange-600"> · Batt.</span>
                       )}
-                    </div>
-                    <div className="mt-0.5 flex items-baseline gap-2">
-                      <span className="font-display text-4xl font-extrabold leading-none text-slate-900 tabular-nums sm:text-5xl">
-                        {currentSet.scoreUs}
-                      </span>
-                      <span className="text-xs font-semibold text-slate-400 tabular-nums">
-                        Set: {setsWon.us}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Active Rotation Centerpiece */}
-                  <div className="flex flex-col items-center justify-center border-x border-slate-100 px-2 text-center">
-                    <span className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
-                      Rotazione
-                    </span>
-                    <span className="font-display mt-0.5 text-3xl font-extrabold leading-none text-orange-600 tabular-nums sm:text-4xl">
-                      {activeRotation}
-                    </span>
-                    <span className="mt-1 text-[10px] font-medium text-slate-500">
-                      {currentSetWinner
-                        ? currentSetWinner === 'us'
-                          ? 'Set vinto'
-                          : 'Set perso'
-                        : `Set ${match.activeSet} di 5`}
-                    </span>
-                  </div>
-
-                  {/* Opponent */}
-                  <div className="min-w-0 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      {currentSet.serving === 'them' && (
-                        <span className="text-[10px] font-bold text-slate-700 uppercase whitespace-nowrap">
-                          Battuta ·
-                        </span>
-                      )}
-                      <p className="truncate text-xs font-semibold text-slate-600">
-                        {match.opponentName}
-                      </p>
-                    </div>
-                    <div className="mt-0.5 flex items-baseline justify-end gap-2">
-                      <span className="text-xs font-semibold text-slate-400 tabular-nums">
-                        Set: {setsWon.them}
-                      </span>
-                      <span className="font-display text-4xl font-extrabold leading-none text-slate-900 tabular-nums sm:text-5xl">
-                        {currentSet.scoreThem}
-                      </span>
-                    </div>
+                    </p>
                   </div>
                 </div>
 
-                {/* First Serve Bar (Set 1 flag, Sets 2-4 auto alternation, Set 5 coin toss) */}
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs">
-                  <span className="text-slate-500">
-                    {match.activeSet === 1
-                      ? '1ª battuta Set 1'
-                      : match.activeSet === 5
-                        ? 'Sorteggio 5° set'
-                        : `1ª battuta Set ${match.activeSet} (alternanza)`}
+                <div className="flex flex-col items-center border-x border-slate-100 px-3 text-center">
+                  <span className="font-display text-3xl font-extrabold leading-none text-orange-600 tabular-nums">
+                    {activeRotation}
                   </span>
+                  <span className="mt-0.5 text-[9px] font-semibold text-slate-500 uppercase whitespace-nowrap">
+                    {currentSetWinner
+                      ? currentSetWinner === 'us'
+                        ? 'Set vinto'
+                        : 'Set perso'
+                      : currentSet.serving === 'us'
+                        ? 'In battuta'
+                        : 'In ricezione'}
+                  </span>
+                </div>
 
-                  {match.activeSet === 1 || match.activeSet === 5 ? (
-                    <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-0.5">
-                      <button
-                        type="button"
-                        onClick={() => handleChangeActiveSetFirstServe('us')}
-                        className={`min-h-[28px] rounded-md px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
-                          getSetFirstServe(
-                            match.activeSet,
-                            match.set1FirstServe,
-                            match.set5FirstServe
-                          ) === 'us'
-                            ? 'bg-slate-900 text-white'
-                            : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                      >
-                        {match.teamName}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleChangeActiveSetFirstServe('them')}
-                        className={`min-h-[28px] rounded-md px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
-                          getSetFirstServe(
-                            match.activeSet,
-                            match.set1FirstServe,
-                            match.set5FirstServe
-                          ) === 'them'
-                            ? 'bg-slate-900 text-white'
-                            : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                      >
-                        {match.opponentName}
-                      </button>
-                    </div>
-                  ) : (
-                    <span className="font-semibold text-slate-800">
-                      {getSetFirstServe(
-                        match.activeSet,
-                        match.set1FirstServe,
-                        match.set5FirstServe
-                      ) === 'us'
-                        ? match.teamName
-                        : match.opponentName}
-                    </span>
-                  )}
+                <div className="flex min-w-0 items-center justify-end gap-2">
+                  <div className="min-w-0 text-right leading-tight">
+                    <p className="truncate text-[11px] font-semibold text-slate-700">{match.opponentName}</p>
+                    <p className="text-[10px] text-slate-400 tabular-nums">
+                      {currentSet.serving === 'them' && (
+                        <span className="font-bold text-slate-700">Batt. · </span>
+                      )}
+                      Set {setsWon.them}
+                    </p>
+                  </div>
+                  <span className="font-display text-4xl font-extrabold leading-none text-slate-900 tabular-nums roomy:text-5xl">
+                    {currentSet.scoreThem}
+                  </span>
                 </div>
               </section>
 
@@ -599,13 +541,13 @@ export default function App() {
               />
             </div>
 
-            {/* Right Column: Thumb-Zone Scout Keypad & Set Error Counter */}
-            <div className="space-y-3 lg:col-span-6 lg:sticky lg:top-5">
-              <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-xs sm:p-4">
+            {/* Colonna destra: pulsantiera (in basso, sotto il pollice) e conteggio errori */}
+            <div className="space-y-2 lg:col-span-6 lg:sticky lg:top-5 lg:space-y-3">
+              <div className="rounded-2xl border border-slate-200 bg-white p-2 shadow-xs sm:p-4">
                 {isSetClosed && (
                   <div
                     role="status"
-                    className="mb-3 rounded-xl border border-slate-900 bg-slate-900 p-3 text-white"
+                    className="mb-2 rounded-xl border border-slate-900 bg-slate-900 p-2.5 text-white"
                   >
                     <p className="text-sm font-bold">
                       Set {match.activeSet}{' '}
@@ -738,11 +680,11 @@ export default function App() {
         aria-label="Navigazione principale"
         className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-md lg:hidden"
       >
-        <div className="mx-auto grid h-14 max-w-lg grid-cols-3 items-center pb-safe">
+        <div className="mx-auto grid h-14 max-w-lg grid-cols-3 items-center pb-safe short-landscape:h-11 short-landscape:pb-0">
           <button
             type="button"
             onClick={() => setActiveTab('court')}
-            className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
+            className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold short-landscape:flex-row short-landscape:gap-1.5 transition-colors ${
               activeTab === 'court' ? 'text-orange-600' : 'text-slate-500'
             }`}
           >
@@ -753,7 +695,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveTab('report')}
-            className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
+            className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold short-landscape:flex-row short-landscape:gap-1.5 transition-colors ${
               activeTab === 'report' ? 'text-orange-600' : 'text-slate-500'
             }`}
           >
@@ -764,7 +706,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveTab('matches')}
-            className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
+            className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold short-landscape:flex-row short-landscape:gap-1.5 transition-colors ${
               activeTab === 'matches' ? 'text-orange-600' : 'text-slate-500'
             }`}
           >

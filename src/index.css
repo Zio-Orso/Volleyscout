@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Telefono in orizzontale: poco spazio in altezza, campo e pulsantiera affiancati */
+@custom-variant short-landscape (@media (orientation: landscape) and (max-height: 600px));
+/* Schermo largo E alto (tablet, PC): solo qui le misure più grandi. Un telefono in orizzontale resta compatto. */
+@custom-variant roomy (@media (min-width: 640px) and (min-height: 601px));
+
 @layer base {
   :root {
     --font-display: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
