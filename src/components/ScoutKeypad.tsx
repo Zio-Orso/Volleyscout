@@ -79,9 +79,9 @@ export const ScoutKeypad: React.FC<ScoutKeypadProps> = ({
   ];
 
   return (
-    <section aria-label="Pulsantiera scout" className="space-y-2.5">
+    <section aria-label="Pulsantiera scout" className="space-y-1.5 roomy:space-y-2.5">
       {/* Ultime azioni + rotazione manuale (solo correzione) */}
-      <div className="flex min-h-[32px] items-center justify-between gap-2 px-1 text-xs text-slate-500">
+      <div className="flex min-h-[30px] items-center justify-between gap-2 px-1 text-xs text-slate-500">
         <span className="min-w-0 truncate">
           {recentEvents.length === 0 ? (
             `Nessun evento in ${activeRotation}`
@@ -118,7 +118,7 @@ export const ScoutKeypad: React.FC<ScoutKeypadProps> = ({
       </div>
 
       {/* Errori + Annulla */}
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-4 gap-1.5 roomy:gap-2">
         {errorButtons.map((btn) => {
           const wrongServe = btn.disabledWhen !== undefined && serving === btn.disabledWhen;
           const disabled = locked || wrongServe;
@@ -129,13 +129,13 @@ export const ScoutKeypad: React.FC<ScoutKeypadProps> = ({
               type="button"
               onClick={() => onAction(btn.code)}
               disabled={disabled}
-              className={`flex min-h-[64px] flex-col items-center justify-center rounded-xl border px-1.5 py-2 shadow-2xs transition-transform active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-35 disabled:active:scale-100 ${tone.box}`}
+              className={`flex min-h-[58px] flex-col items-center justify-center rounded-xl border px-1 py-1.5 short-landscape:min-h-[52px] roomy:min-h-[64px] shadow-2xs transition-transform active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-35 disabled:active:scale-100 ${tone.box}`}
             >
               <ActionCodeDisplay code={btn.code} size="lg" />
               <span className={`mt-1 text-[10px] font-semibold leading-tight whitespace-nowrap ${tone.label}`}>
                 {btn.label}
               </span>
-              <span className={`text-[9px] font-medium ${tone.sub}`}>
+              <span className={`text-[9px] font-medium short-landscape:hidden ${tone.sub}`}>
                 {wrongServe ? btn.disabledHint : btn.tone === 'point' ? '+1 Avv' : 'Errore'}
               </span>
             </button>
@@ -147,7 +147,7 @@ export const ScoutKeypad: React.FC<ScoutKeypadProps> = ({
           onClick={onUndo}
           disabled={!lastEvent}
           title={lastEvent ? `Annulla: ${formatActionLabel(lastEvent.code)}` : 'Nessuna operazione da annullare'}
-          className="flex min-h-[64px] flex-col items-center justify-center rounded-xl border border-slate-300 bg-slate-100 px-1.5 py-2 text-slate-800 transition-transform active:scale-[0.96] hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-45"
+          className="flex min-h-[58px] flex-col items-center justify-center rounded-xl border border-slate-300 bg-slate-100 px-1 py-1.5 short-landscape:min-h-[52px] roomy:min-h-[64px] text-slate-800 transition-transform active:scale-[0.96] hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-45"
         >
           <Undo2 className="h-5 w-5" aria-hidden="true" />
           <span className="mt-1 text-[10px] font-bold leading-tight">Annulla</span>
@@ -158,17 +158,17 @@ export const ScoutKeypad: React.FC<ScoutKeypadProps> = ({
       </div>
 
       {/* Punti: i pulsanti più usati, quindi i più grandi */}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-1.5 roomy:gap-2">
         <button
           type="button"
           onClick={() => onAction('P+')}
           disabled={locked}
-          className="flex min-h-[64px] items-center justify-center gap-2.5 rounded-xl border border-emerald-700 bg-emerald-700 px-2.5 py-2 text-white shadow-xs transition-transform active:scale-[0.97] hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex min-h-[60px] items-center justify-center gap-2.5 rounded-xl short-landscape:min-h-[52px] roomy:min-h-[64px] border border-emerald-700 bg-emerald-700 px-2.5 py-2 text-white shadow-xs transition-transform active:scale-[0.97] hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ActionCodeDisplay code="P+" size="lg" />
           <div className="flex flex-col items-start text-left">
             <span className="text-sm font-bold leading-tight whitespace-nowrap">Punto Noi</span>
-            <span className="text-[11px] font-medium leading-tight text-emerald-100 whitespace-nowrap">
+            <span className="text-[11px] font-medium leading-tight text-emerald-100 whitespace-nowrap short-landscape:hidden">
               {serving === 'them' ? `Cambio palla → ${nextRotation}` : 'Restiamo in battuta'}
             </span>
           </div>
@@ -178,14 +178,14 @@ export const ScoutKeypad: React.FC<ScoutKeypadProps> = ({
           type="button"
           onClick={() => onAction('P-')}
           disabled={locked}
-          className="flex min-h-[64px] items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-slate-900 shadow-2xs transition-transform active:scale-[0.97] hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex min-h-[60px] items-center justify-center gap-2.5 rounded-xl short-landscape:min-h-[52px] roomy:min-h-[64px] border border-slate-300 bg-white px-2.5 py-2 text-slate-900 shadow-2xs transition-transform active:scale-[0.97] hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <span className="text-rose-700">
             <ActionCodeDisplay code="P-" size="lg" />
           </span>
           <div className="flex flex-col items-start text-left">
             <span className="text-sm font-bold leading-tight text-slate-800 whitespace-nowrap">Punto Avv.</span>
-            <span className="text-[11px] font-medium leading-tight text-slate-500 whitespace-nowrap">
+            <span className="text-[11px] font-medium leading-tight text-slate-500 whitespace-nowrap short-landscape:hidden">
               {serving === 'us' ? 'Perdiamo la battuta' : 'Battono ancora loro'}
             </span>
           </div>
